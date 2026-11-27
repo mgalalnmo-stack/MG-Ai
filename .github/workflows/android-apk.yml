@@ -1,51 +1,91 @@
 name: Build Android APK
 
+
+
 on:
 
   workflow_dispatch:
   
+  push:
+  
+    branches: [main]
+    
+
+
 permissions:
 
   contents: read
   
+
+
 jobs:
 
-  android:
+  build-apk:
   
     runs-on: ubuntu-latest
     
-    timeout-minutes: 30
+    timeout-minutes: 45
     
     steps:
     
-      - uses: actions/checkout@v4
+      - name: Check out repository
       
-      - uses: subosito/flutter-action@v2
+        uses: actions/checkout@v4
+        
+
+
+      - name: Unpack Flutter source
       
+        run: unzip -q mgsave-ai-source.zip -d .
+        
+
+
+      - name: Set up Flutter
+      
+        uses: subosito/flutter-action@v2
+        
         with:
         
           channel: stable
           
           cache: true
           
-      - name: Unpack source archive
-      
-        run: unzip -q mgsave-ai-source.zip
-        
-      - name: Resolve packages and build APK
+
+
+      - name: Generate Android platform files if missing
       
         working-directory: mgsave-ai-flutter
         
         run: |
         
-          flutter create . --platforms=android
+          if [ ! -d android ]; then
           
-          flutter pub get
+            flutter create . --platforms=android
+            
+          fi
           
-          flutter build apk --debug
-          
-      - uses: actions/upload-artifact@v4
+
+
+      - name: Install dependencies
       
+        working-directory: mgsave-ai-flutter
+        
+        run: flutter pub get
+        
+
+
+      - name: Build debug APK
+      
+        working-directory: mgsave-ai-flutter
+        
+        run: flutter build apk --debug
+        
+
+
+      - name: Upload APK artifact
+      
+        uses: actions/upload-artifact@v4
+        
         with:
         
           name: mgsave-ai-debug-apk
@@ -56,6 +96,17 @@ jobs:
           
           retention-days: 14
           
+
+
+
+
+
+
+
+
+
+
+
 
 
 
